@@ -1,0 +1,123 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vòng Quay Chia Đội</title>
+    <style>
+        body { font-family: 'Arial', sans-serif; text-align: center; background: #f0f2f5; padding: 20px; }
+        .container { max-width: 600px; margin: auto; background: white; padding: 20px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        
+        /* Lồng quay */
+        #cage { width: 200px; height: 200px; border: 5px solid #333; border-radius: 50%; margin: 20px auto; position: relative; overflow: hidden; background: #fff; }
+        .ball { width: 30px; height: 30px; border-radius: 50%; position: absolute; background: orange; color: white; font-size: 10px; line-height: 30px; font-weight: bold; }
+        
+        /* Animation quay */
+        @keyframes spin {
+            0% { transform: translate(0,0); }
+            25% { transform: translate(50px, 100px); }
+            50% { transform: translate(100px, 50px); }
+            75% { transform: translate(50px, 0); }
+            100% { transform: translate(0,0); }
+        }
+        .spinning { animation: spin 0.2s infinite linear; }
+
+        button { background: #28a745; color: white; border: none; padding: 15px 30px; font-size: 18px; border-radius: 50px; cursor: pointer; transition: 0.3s; }
+        button:hover { background: #218838; }
+        button:disabled { background: #ccc; }
+
+        /* Kết quả */
+        .results { display: flex; justify-content: space-around; margin-top: 30px; }
+        .team-cup { width: 45%; background: #e9ecef; border-radius: 10px; padding: 10px; min-height: 200px; border: 2px dashed #adb5bd; }
+        .team-cup h3 { margin-top: 0; color: #495057; }
+        .member { background: white; margin: 5px; padding: 8px; border-radius: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); animation: fadeIn 0.5s; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Lồng Quay Chia Đội</h2>
+    <div id="cage">
+        <div class="ball" style="top:20%; left:30%">1</div>
+        <div class="ball" style="top:50%; left:60%">2</div>
+        <div class="ball" style="top:70%; left:20%">3</div>
+        <div class="ball" style="top:40%; left:40%">4</div>
+        <div class="ball" style="top:10%; left:50%">5</div>
+    </div>
+    
+    <button id="spinBtn" onclick="startSpin()">BẮM ĐỂ QUAY</button>
+
+    <div class="results">
+        <div class="team-cup">
+            <h3>Cốc Đội 1</h3>
+            <div id="team1"></div>
+        </div>
+        <div class="team-cup">
+            <h3>Cốc Đội 2</h3>
+            <div id="team2"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const groupA = ["Trạng", "Huy", "Q. Toàn", "Phi"];
+    const groupB = ["S. Toàn", "Thiên", "Quốc", "Nguyên", "Hóa", "Tuân"];
+
+    function shuffle(array) {
+        return array.sort(() => Math.random() - 0.5);
+    }
+
+    function startSpin() {
+        const btn = document.getElementById('spinBtn');
+        const balls = document.querySelectorAll('.ball');
+        const team1Div = document.getElementById('team1');
+        const team2Div = document.getElementById('team2');
+
+        // Reset
+        btn.disabled = true;
+        team1Div.innerHTML = "";
+        team2Div.innerHTML = "";
+        balls.forEach(b => b.classList.add('spinning'));
+
+        // Xử lý logic chia đội sau 2 giây quay
+        setTimeout(() => {
+            balls.forEach(b => b.classList.remove('spinning'));
+            
+            // Trộn ngẫu nhiên
+            let shufA = shuffle([...groupA]);
+            let shufB = shuffle([...groupB]);
+
+            // Chia Group A (mỗi bên 2 người)
+            let team1 = [shufA[0], shufA[1]];
+            let team2 = [shufA[2], shufA[3]];
+
+            // Chia Group B (mỗi bên 3 người)
+            team1.push(shufB[0], shufB[1], shufB[2]);
+            team2.push(shufB[3], shufB[4], shufB[5]);
+
+            // Hiển thị kết quả vào cốc
+            displayTeam(team1, 'team1');
+            displayTeam(team2, 'team2');
+
+            btn.disabled = false;
+            btn.innerText = "QUAY LẠI";
+        }, 2000);
+    }
+
+    function displayTeam(members, elementId) {
+        const container = document.getElementById(elementId);
+        members.forEach((m, index) => {
+            setTimeout(() => {
+                const div = document.createElement('div');
+                div.className = 'member';
+                div.innerText = m;
+                container.appendChild(div);
+            }, index * 300); // Hiệu ứng bóng rơi từng người
+        });
+    }
+</script>
+
+</body>
+</html>
