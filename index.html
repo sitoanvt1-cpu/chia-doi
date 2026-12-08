@@ -1,123 +1,714 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vòng Quay Chia Đội</title>
-    <style>
-        body { font-family: 'Arial', sans-serif; text-align: center; background: #f0f2f5; padding: 20px; }
-        .container { max-width: 600px; margin: auto; background: white; padding: 20px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
-        
-        /* Lồng quay */
-        #cage { width: 200px; height: 200px; border: 5px solid #333; border-radius: 50%; margin: 20px auto; position: relative; overflow: hidden; background: #fff; }
-        .ball { width: 30px; height: 30px; border-radius: 50%; position: absolute; background: orange; color: white; font-size: 10px; line-height: 30px; font-weight: bold; }
-        
-        /* Animation quay */
-        @keyframes spin {
-            0% { transform: translate(0,0); }
-            25% { transform: translate(50px, 100px); }
-            50% { transform: translate(100px, 50px); }
-            75% { transform: translate(50px, 0); }
-            100% { transform: translate(0,0); }
-        }
-        .spinning { animation: spin 0.2s infinite linear; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Quán Trà sữa & Đồ chiên (POS)</title>
+<style>
+/* ------------------- Cấu trúc chung ------------------- */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+html { height: 100%; }
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    margin: 0; padding: 0; background: #f0f0f0;
+    overflow: hidden;
+    height: 100vh;
+    height: 100dvh;
+}
 
-        button { background: #28a745; color: white; border: none; padding: 15px 30px; font-size: 18px; border-radius: 50px; cursor: pointer; transition: 0.3s; }
-        button:hover { background: #218838; }
-        button:disabled { background: #ccc; }
+button { -webkit-appearance: none; appearance: none; touch-action: manipulation; cursor: pointer; }
 
-        /* Kết quả */
-        .results { display: flex; justify-content: space-around; margin-top: 30px; }
-        .team-cup { width: 45%; background: #e9ecef; border-radius: 10px; padding: 10px; min-height: 200px; border: 2px dashed #adb5bd; }
-        .team-cup h3 { margin-top: 0; color: #495057; }
-        .member { background: white; margin: 5px; padding: 8px; border-radius: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); animation: fadeIn 0.5s; }
-        
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-    </style>
+header {
+    padding: 5px 10px; background: #3498db; color: white; text-align: center;
+    height: 40px; display: flex; align-items: center; justify-content: center;
+}
+h1 { margin: 0; font-size: 1.1em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.main { display: flex; flex-direction: column; height: calc(100vh - 40px); height: calc(100dvh - 40px); }
+
+/* ------------------- Bố cục chính Grid (PC) ------------------- */
+.pos-layout {
+    display: grid;
+    grid-template-columns: 2.8fr 1.4fr 1.8fr;
+    grid-template-rows: 80px 1fr 45px;
+    gap: 8px;
+    padding: 8px;
+    height: 100%;
+    overflow: hidden;
+}
+
+.top-areas {
+    grid-column: 1 / span 3;
+    display: flex;
+    height: 100%;
+    background: #fff;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    padding: 5px;
+    overflow-x: auto;
+    align-items: center;
+    -webkit-overflow-scrolling: touch;
+}
+.area { flex: 1; display: flex; flex-direction: row; gap: 10px; width: 100%; height: 100%; align-items: center; }
+.buttons {
+    display: flex; flex-wrap: nowrap;
+    gap: 8px; height: 100%; overflow-x: auto; align-items: center; width: 100%;
+}
+
+.right-panel {
+    grid-column: 3 / 4; grid-row: 2 / 3;
+    background: white; padding: 10px; border-radius: 5px;
+    overflow-y: auto; border: 1px solid #ccc;
+    -webkit-overflow-scrolling: touch;
+}
+
+.menu-section {
+    background: white; padding: 5px; border-radius: 5px; border: 1px solid #ccc;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+.menu-section-drinks { grid-column: 1 / 2; grid-row: 2 / 3; }
+.menu-section-fried { grid-column: 2 / 3; grid-row: 2 / 3; }
+
+.bottom-controls {
+    grid-column: 1 / span 3; grid-row: 3 / 4;
+    display: flex; flex-wrap: nowrap; gap: 5px; padding: 0; justify-content: space-between; align-items: center;
+}
+.bottom-controls button {
+    padding: 0 10px; border: none; border-radius: 5px; font-weight: bold;
+    height: 100%; flex: 1; font-size: 0.85em;
+}
+
+/* ------------------- Nút Bàn ------------------- */
+.btn-table {
+    min-width: 80px;
+    min-height: 60px;
+    height: auto;
+    border-radius: 6px; border: 2px solid transparent;
+    color: white; font-weight: bold;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    transition: all 0.2s;
+    font-size: 0.8em;
+    flex-shrink: 0;
+}
+.btn-empty { background: #bdc3c7; color: #2c3e50; }
+.btn-active { background: #2ecc71; color: white; }
+.btn-paid { background: #3498db; color: white; }
+.btn-selected { border: 3px solid #e74c3c !important; box-shadow: 0 0 5px rgba(0,0,0,0.5); transform: scale(1.05); }
+.btn-temp { background: #9b59b6; color: white; border: 2px dashed #8e44ad; }
+.sub { font-size: 9px; text-align: center; margin-top: 2px; line-height: 1.1; font-weight: normal; }
+
+/* ------------------- MENU CHÍNH ------------------- */
+.menu-title { font-weight: bold; margin-bottom: 5px; color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 2px; font-size: 0.9em; }
+.menu-subtitle { font-weight: bold; font-size: 0.85em; margin: 8px 0 4px 0; color: #e74c3c; border-bottom: 1px dashed #ccc; }
+
+.menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    gap: 5px;
+    padding-top: 5px;
+}
+
+.menu-item {
+    display: flex; flex-direction: column;
+    border: 1px solid #ccc; border-radius: 5px;
+    min-height: 110px; padding: 4px;
+    justify-content: flex-start;
+}
+
+.menu-item .name {
+    font-weight: bold; font-size: 0.8em; margin-bottom: 3px;
+    text-align: center; line-height: 1.15;
+    flex: 0 0 auto; min-height: 30px; display: flex; align-items: center; justify-content: center;
+}
+
+.menu-item .sizes {
+    display: grid; grid-template-columns: 1fr;
+    gap: 3px; width: 100%; flex: 1 1 auto;
+}
+
+.menu-item .sizes button {
+    border: none; border-radius: 4px; color: white; font-weight: bold;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    font-size: 0.72em; line-height: 1.1; padding: 3px 2px;
+    min-height: 36px;
+    width: 100%;
+    background: rgba(0,0,0,0.45);
+    transition: 0.2s; word-wrap: break-word;
+}
+.menu-item .sizes button:active { background: rgba(0,0,0,0.75); }
+.menu-item .sizes button span.price { font-size: 0.95em; color: #fff; margin-top: 1px; }
+
+.btn-upsize {
+    background: linear-gradient(45deg, #2c3e50, #34495e) !important;
+    font-size: 1em !important; color: #f1c40f !important; border: 1px dashed #f1c40f !important;
+}
+
+/* --- MÀU SẮC THEO NHÓM MÓN --- */
+.cat-suachua { background-color: #d6eaf8; border-color: #3498db; }
+.cat-suachua .name { color: #2980b9; }
+.cat-latte { background-color: #e8daef; border-color: #8e44ad; }
+.cat-latte .name { color: #8e44ad; }
+.cat-trasua { background-color: #fef5e7; border-color: #f39c12; }
+.cat-trasua .name { color: #d35400; }
+.cat-cafe { background-color: #edbb99; border-color: #d35400; }
+.cat-cafe .name { color: #6e2c00; }
+.cat-tra { background-color: #d5f5e3; border-color: #2ecc71; }
+.cat-tra .name { color: #145a32; }
+
+/* Đồ chiên & Topping & Đồ ăn */
+.menu-item-fried { height: auto; min-height: 52px; justify-content: center; background: #ecf0f1; padding: 0; }
+.fried-btn { width: 100%; height: 100%; min-height: 48px; border: none; border-radius: 5px; background: #e74c3c; color: white; font-weight: bold; font-size: 0.78em; padding: 4px; line-height: 1.15; }
+.topping-btn { background: #9b59b6; }
+.food-btn { background: #d35400; }
+
+/* Nút tăng/giảm số lượng trong bill */
+.qty-controls { display: flex; align-items: center; gap: 4px; }
+.qty-btn {
+    width: 24px; height: 24px; border: none; border-radius: 4px;
+    font-weight: bold; font-size: 14px; line-height: 1;
+}
+.qty-minus { background: #f39c12; color: white; }
+.qty-plus { background: #27ae60; color: white; }
+.qty-remove { background: #e74c3c; color: white; }
+
+/* ------------------- Modal ------------------- */
+.modal {
+    display: none; position: fixed; z-index: 9999; left: 0; top: 0;
+    width: 100%; height: 100%; overflow: auto;
+    background-color: rgba(0,0,0,0.5); justify-content: center; align-items: center;
+}
+.modal-content {
+    background-color: #fefefe; margin: auto; padding: 15px; border: 1px solid #888;
+    border-radius: 10px; width: 90%; max-width: 420px; text-align: center;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+}
+.btn-primary { background: #2ecc71; color: white; margin-right: 5px; padding: 10px 15px; border: none; border-radius: 5px; font-size: 15px; }
+.btn-secondary { background: #e67e22; color: white; margin-right: 5px; padding: 10px 15px; border: none; border-radius: 5px; font-size: 15px; }
+.btn-danger { background: #e74c3c; color: white; padding: 10px 15px; border: none; border-radius: 5px; font-size: 15px; }
+
+/* ================== MOBILE OPTIMIZATION ================== */
+@media (orientation: portrait), (max-width: 768px) {
+    html, body { overflow-y: auto; height: auto; }
+    body { min-height: 100vh; position: relative; }
+
+    .main { height: auto; display: block; }
+    .pos-layout {
+        display: flex; flex-direction: column;
+        height: auto;
+        overflow: visible;
+        padding-bottom: 80px;
+    }
+    .top-areas {
+        height: auto; min-height: 90px; padding: 10px 5px;
+        position: sticky; top: 0; z-index: 100;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        background: #fff;
+        order: 1;
+    }
+    .right-panel {
+        order: 2; width: 100%; min-height: 150px; max-height: none;
+        margin-bottom: 10px;
+    }
+    .menu-section-drinks { order: 3; overflow-y: visible; height: auto; max-height: none; margin-bottom: 10px; }
+    .menu-section-fried { order: 4; overflow-y: visible; height: auto; max-height: none; }
+
+    .bottom-controls {
+        order: 5; flex-direction: row;
+        position: fixed; bottom: 0; left: 0; width: 100%;
+        padding: 10px; background: #fff; box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+        z-index: 200; gap: 10px;
+        height: 60px;
+        padding-bottom: env(safe-area-inset-bottom, 10px);
+    }
+    .bottom-controls button { padding: 0; height: 40px; }
+}
+</style>
 </head>
 <body>
 
-<div class="container">
-    <h2>Lồng Quay Chia Đội</h2>
-    <div id="cage">
-        <div class="ball" style="top:20%; left:30%">1</div>
-        <div class="ball" style="top:50%; left:60%">2</div>
-        <div class="ball" style="top:70%; left:20%">3</div>
-        <div class="ball" style="top:40%; left:40%">4</div>
-        <div class="ball" style="top:10%; left:50%">5</div>
-    </div>
-    
-    <button id="spinBtn" onclick="startSpin()">BẮM ĐỂ QUAY</button>
+<header><h1>Quán Trà sữa & Đồ chiên (POS)</h1></header>
 
-    <div class="results">
-        <div class="team-cup">
-            <h3>Cốc Đội 1</h3>
-            <div id="team1"></div>
+<div class="main">
+    <div class="pos-layout">
+        <div class="top-areas">
+            <div class="area">
+                <div class="buttons" id="tables"></div>
+            </div>
         </div>
-        <div class="team-cup">
-            <h3>Cốc Đội 2</h3>
-            <div id="team2"></div>
+
+        <div class="right-panel" id="note">Chọn bàn để bắt đầu</div>
+
+        <div class="menu-section menu-section-drinks" id="drinks"></div>
+        <div class="menu-section menu-section-fried" id="fried"></div>
+
+        <div class="bottom-controls">
+            <button onclick="undo()">Hoàn tác</button>
+            <button onclick="promptResetAll()" style="background:#c0392b; color:white;">Xóa hết</button>
+            <button onclick="showStats()" style="background:#27ae60; color:white;">Thống kê</button>
         </div>
     </div>
 </div>
 
+<div id="myModal" class="modal" onclick="closeModal(event)">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <h3 id="modalTitle">Thông báo</h3>
+        <div id="modalBody">Nội dung</div>
+        <div id="modalButtons" style="margin-top:15px;"></div>
+    </div>
+</div>
+
 <script>
-    const groupA = ["Trạng", "Huy", "Q. Toàn", "Phi"];
-    const groupB = ["S. Toàn", "Thiên", "Quốc", "Nguyên", "Hóa", "Tuân"];
+const tablesList = Array.from({length: 12}, (_, i) => `Bàn ${i + 1}`);
 
-    function shuffle(array) {
-        return array.sort(() => Math.random() - 0.5);
+// --- DỮ LIỆU LỢI NHUẬN ---
+const profitData = {
+    // Trà sữa (chỉ giữ Trân châu và Full)
+    "Trà sữa truyền thống": { "Trân châu": 4296, "Full": 10421 },
+    "Trà sữa thái xanh": { "Trân châu": 4721, "Full": 10846 },
+    "Trà sữa khoai môn": { "Trân châu": 4245, "Full": 10370 },
+    "Trà sữa gạo rang": { "Trân châu": 3786, "Full": 9911 },
+
+    // Sữa chua và sữa tươi
+    "Sữa chua đánh đá": 7612,
+    "Sữa chua việt quất": 7412,
+    "Sữa chua chanh dây": 6862,
+    "Sữa chua xoài": 7362,
+    "Sữa chua dâu": 7362,
+    "Sữa tươi trân châu đường đen": 10500,
+    "Khoai môn sữa dừa": 10238,
+    "Sữa tươi hoa đậu biếc": 13060,
+
+    // Latte và Cà phê
+    "Latte việt quất": 8758,
+    "Latte dâu": 9758,
+    "Latte xoài": 9758,
+    "Khoai môn latte": 10429,
+    "MATCHA LATTE": 10369,
+    "Ca cao latte": 10300,
+    "MATCHA LATTE nóng": 9500,
+    "Latte oreo kem cheese": 9500,
+    "Ca cao sữa nóng": 10503,
+    "Cà phê muối": 6488,
+    "Cà phê sữa": 6493,
+    "Bạc xỉu": 8500,
+
+    // Trà
+    "Trà tắc": 6894,
+    "Trà chanh": 6894,
+    "Trà đào": 8500,
+    "Trà đào kem cheese": 11000,
+    "Trà hoa quả nhiệt đới": 12000,
+    "UP SIZE": 3000,
+
+    // Topping thêm
+    "Jerry": 3439,
+    "Khúc bạch chân mèo": 1841,
+    "Bánh flan": 3262,
+    "Kem cheese": 2500,
+    "Sốt phô mai dẻo": 2500,
+
+    // Ăn vặt
+    "Mỳ trộn đặc biệt": 8944,
+    "Mỳ trộn": 5219,
+    "Bánh bột lọc": 12000,
+    "Bánh tráng cuộn": 12994,
+    "Bánh tráng trộn": 10500,
+    "Gỏi xoài": 13685,
+    "Khoai tây lắc phô mai": 11866,
+
+    // Đồ chiên
+    "Viên 1k": 400,
+    "Hải sản sốt mayone": 1263,
+    "Khoai môn lệ phố": 2177,
+    "Nem chua rán": 2117,
+    "Xúc xích": 5200,
+    "Dồi sụn": 5200,
+    "Phô mai que": 4400,
+    "Đậu hũ cá phô mai": 1600
+};
+
+const milkTeaOpts = [
+    { s: "Trân châu", p: 16000 },
+    { s: "Full", p: 25000 }
+];
+
+const menuData = [
+    // Trà sữa (giữ Trân châu 16k và Full 25k)
+    { cat: "cat-trasua", name: "Trà sữa truyền thống", opts: milkTeaOpts },
+    { cat: "cat-trasua", name: "Trà sữa thái xanh", opts: milkTeaOpts },
+    { cat: "cat-trasua", name: "Trà sữa khoai môn", opts: milkTeaOpts },
+    { cat: "cat-trasua", name: "Trà sữa gạo rang", opts: milkTeaOpts },
+
+    // Sữa chua và sữa tươi
+    { cat: "cat-suachua", name: "Sữa chua đánh đá", opts: [{s:"M", p:20000}] },
+    { cat: "cat-suachua", name: "Sữa chua việt quất", opts: [{s:"M", p:25000}] },
+    { cat: "cat-suachua", name: "Sữa chua chanh dây", opts: [{s:"M", p:25000}] },
+    { cat: "cat-suachua", name: "Sữa chua xoài", opts: [{s:"M", p:25000}] },
+    { cat: "cat-suachua", name: "Sữa chua dâu", opts: [{s:"M", p:25000}] },
+    { cat: "cat-suachua", name: "Sữa tươi trân châu đường đen", opts: [{s:"M", p:25000}] },
+    { cat: "cat-suachua", name: "Khoai môn sữa dừa", opts: [{s:"M", p:25000}] },
+    { cat: "cat-suachua", name: "Sữa tươi hoa đậu biếc", opts: [{s:"M", p:25000}] },
+
+    // Latte và Cà phê
+    { cat: "cat-latte", name: "Latte việt quất", opts: [{s:"M", p:25000}] },
+    { cat: "cat-latte", name: "Latte dâu", opts: [{s:"M", p:25000}] },
+    { cat: "cat-latte", name: "Latte xoài", opts: [{s:"M", p:25000}] },
+    { cat: "cat-latte", name: "Khoai môn latte", opts: [{s:"M", p:25000}] },
+    { cat: "cat-latte", name: "MATCHA LATTE", opts: [{s:"M", p:25000}] },
+    { cat: "cat-latte", name: "Ca cao latte", opts: [{s:"M", p:25000}] },
+    { cat: "cat-latte", name: "MATCHA LATTE nóng", opts: [{s:"M", p:20000}] },
+    { cat: "cat-latte", name: "Latte oreo kem cheese", opts: [{s:"M", p:25000}] },
+    { cat: "cat-latte", name: "Ca cao sữa nóng", opts: [{s:"M", p:20000}] },
+    { cat: "cat-cafe", name: "Cà phê muối", opts: [{s:"M", p:20000}] },
+    { cat: "cat-cafe", name: "Cà phê sữa", opts: [{s:"M", p:15000}] },
+    { cat: "cat-cafe", name: "Bạc xỉu", opts: [{s:"M", p:20000}] },
+
+    // Trà
+    { cat: "cat-tra", name: "Trà tắc", opts: [{s:"M", p:13000}] },
+    { cat: "cat-tra", name: "Trà chanh", opts: [{s:"M", p:13000}] },
+    { cat: "cat-tra", name: "Trà đào", opts: [{s:"M", p:18000}] },
+    { cat: "cat-tra", name: "Trà đào kem cheese", opts: [{s:"M", p:25000}] },
+    { cat: "cat-tra", name: "Trà hoa quả nhiệt đới", opts: [{s:"M", p:25000}] }
+];
+
+const toppings = [
+    { name: "Jerry", price: 7000 },
+    { name: "Khúc bạch chân mèo", price: 6000 },
+    { name: "Bánh flan", price: 7000 },
+    { name: "Kem cheese", price: 6000 },
+    { name: "Sốt phô mai dẻo", price: 6000 }
+];
+
+const foodItems = [
+    { name: "Mỳ trộn đặc biệt", price: 20000 },
+    { name: "Mỳ trộn", price: 15000 },
+    { name: "Bánh bột lọc", price: 30000 },
+    { name: "Bánh tráng cuộn", price: 30000 },
+    { name: "Bánh tráng trộn", price: 25000 },
+    { name: "Gỏi xoài", price: 25000 },
+    { name: "Khoai tây lắc phô mai", price: 30000 }
+];
+
+const friedItems = [
+    { name: "Viên 1k", price: 1000 },
+    { name: "Hải sản sốt mayone", price: 3000 },
+    { name: "Khoai môn lệ phố", price: 5000 },
+    { name: "Nem chua rán", price: 5000 },
+    { name: "Xúc xích", price: 10000 },
+    { name: "Dồi sụn", price: 10000 },
+    { name: "Phô mai que", price: 10000 },
+    { name: "Đậu hũ cá phô mai", price: 4000 }
+];
+
+// --- LOGIC ỨNG DỤNG ---
+let orders = {};
+let cumulativeLost = 0;
+let lostDetails = [];
+let salesLog = [];
+
+function createEmptyOrder() {
+    return { items: [], paid: false, paidAmount: 0 };
+}
+
+function syncPaymentStatus(tableKey) {
+    const order = orders[tableKey];
+    if (!order) return;
+    const total = order.items.reduce((sum, item) => sum + item.price * item.qty, 0);
+    order.paid = total > 0 && order.paidAmount >= total;
+}
+
+function safeLoadData() {
+    orders = {};
+    try {
+        const rawOrders = localStorage.getItem('orders');
+        orders = rawOrders ? JSON.parse(rawOrders) : {};
+        cumulativeLost = Number(localStorage.getItem('cumulativeLost')) || 0;
+        lostDetails = JSON.parse(localStorage.getItem('lostDetails')) || [];
+        salesLog = JSON.parse(localStorage.getItem('salesLog')) || [];
+    } catch (e) {
+        orders = {};
+        cumulativeLost = 0;
+        lostDetails = [];
+        salesLog = [];
     }
 
-    function startSpin() {
-        const btn = document.getElementById('spinBtn');
-        const balls = document.querySelectorAll('.ball');
-        const team1Div = document.getElementById('team1');
-        const team2Div = document.getElementById('team2');
+    [...tablesList, "T0"].forEach(t => {
+        if (!orders[t] || !Array.isArray(orders[t].items)) {
+            orders[t] = createEmptyOrder();
+        } else {
+            orders[t].paidAmount = Number(orders[t].paidAmount) || 0;
+            syncPaymentStatus(t);
+        }
+    });
+}
+safeLoadData();
 
-        // Reset
-        btn.disabled = true;
-        team1Div.innerHTML = "";
-        team2Div.innerHTML = "";
-        balls.forEach(b => b.classList.add('spinning'));
+let appHistory = [];
+let selected = "T0";
 
-        // Xử lý logic chia đội sau 2 giây quay
-        setTimeout(() => {
-            balls.forEach(b => b.classList.remove('spinning'));
-            
-            // Trộn ngẫu nhiên
-            let shufA = shuffle([...groupA]);
-            let shufB = shuffle([...groupB]);
+function formatCurrency(amount) {
+    return new Intl.NumberFormat('vi-VN').format(amount) + " đ";
+}
 
-            // Chia Group A (mỗi bên 2 người)
-            let team1 = [shufA[0], shufA[1]];
-            let team2 = [shufA[2], shufA[3]];
+function showModal(title, bodyHTML, buttonsHTML = null) {
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalBody').innerHTML = bodyHTML;
+    document.getElementById('modalButtons').innerHTML = buttonsHTML || `<button onclick="closeModalDirect()" class="btn-primary">Đóng</button>`;
+    document.getElementById('myModal').style.display = 'flex';
+}
 
-            // Chia Group B (mỗi bên 3 người)
-            team1.push(shufB[0], shufB[1], shufB[2]);
-            team2.push(shufB[3], shufB[4], shufB[5]);
+function closeModalDirect() {
+    document.getElementById('myModal').style.display = 'none';
+}
 
-            // Hiển thị kết quả vào cốc
-            displayTeam(team1, 'team1');
-            displayTeam(team2, 'team2');
+function closeModal(event) {
+    if (event.target === document.getElementById('myModal')) closeModalDirect();
+}
 
-            btn.disabled = false;
-            btn.innerText = "QUAY LẠI";
-        }, 2000);
+function renderTables() {
+    function createBtn(t) {
+        const isTemp = (t === "T0");
+        const currentTotal = orders[t].items.reduce((s, i) => s + i.price * i.qty, 0);
+        let btnClass = isTemp
+            ? "btn-temp"
+            : (currentTotal > 0 ? (orders[t].paidAmount >= currentTotal ? "btn-paid" : "btn-active") : "btn-empty");
+
+        const btn = document.createElement("button");
+        btn.className = `btn-table ${btnClass} ${selected === t ? "btn-selected" : ""}`;
+        btn.onclick = () => selectTable(t);
+        btn.innerHTML = `${isTemp ? "Đơn tạm" : t}<div class="sub">${currentTotal > 0 ? 'T: ' + (currentTotal / 1000) + 'k' : ''}</div>`;
+        return btn;
     }
+    const tablesDiv = document.getElementById("tables");
+    tablesDiv.innerHTML = "";
+    tablesDiv.appendChild(createBtn("T0"));
+    tablesList.forEach(t => tablesDiv.appendChild(createBtn(t)));
+}
 
-    function displayTeam(members, elementId) {
-        const container = document.getElementById(elementId);
-        members.forEach((m, index) => {
-            setTimeout(() => {
-                const div = document.createElement('div');
-                div.className = 'member';
-                div.innerText = m;
-                container.appendChild(div);
-            }, index * 300); // Hiệu ứng bóng rơi từng người
+function selectTable(t) {
+    if (t !== "T0" && selected === "T0" && orders["T0"].items.length > 0) {
+        saveHistory();
+        orders["T0"].items.forEach(o => {
+            let exist = orders[t].items.find(i => i.name === o.name && i.price === o.price && i.size === o.size);
+            if (exist) exist.qty += o.qty;
+            else orders[t].items.push({ ...o });
+        });
+        orders[t].paidAmount += orders["T0"].paidAmount;
+        orders["T0"] = createEmptyOrder();
+        syncPaymentStatus(t);
+        saveData();
+        selected = t;
+    } else {
+        selected = t;
+    }
+    updateNote();
+    renderTables();
+}
+
+function updateNote() {
+    const note = document.getElementById("note");
+    if (!selected) return;
+    const o = orders[selected];
+    const currentTotal = o.items.reduce((s, i) => s + i.price * i.qty, 0);
+    const needToPay = currentTotal - o.paidAmount;
+    let html = `<h3>${selected === "T0" ? "Đơn tạm" : selected}</h3>`;
+    html += `<strong>Tổng:</strong> ${formatCurrency(currentTotal)} | <strong>Đã TT:</strong> <span style="color:#3498db;">${formatCurrency(o.paidAmount)}</span><br>`;
+    html += `<strong>Còn thiếu:</strong> <span style="color:#e74c3c; font-weight:bold;">${formatCurrency(needToPay > 0 ? needToPay : 0)}</span><br><hr>`;
+
+    if (o.items.length === 0) {
+        html += "Chưa có món<br>";
+    } else {
+        o.items.forEach((i, index) => {
+            html += `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:4px;">
+                <span style="flex:1; font-size:0.9em;">${i.name} <small>${i.size && i.size !== 'M' ? "(" + i.size + ")" : ""}</small> <b>x${i.qty}</b></span>
+                <div class="qty-controls">
+                    <button class="qty-btn qty-minus" onclick="changeQty(${index}, -1)">-</button>
+                    <button class="qty-btn qty-plus" onclick="changeQty(${index}, 1)">+</button>
+                    <button class="qty-btn qty-remove" onclick="removeItem(${index})">X</button>
+                </div>
+            </div>`;
         });
     }
-</script>
 
-</body>
-</html>
+    if (selected === "T0") {
+        html += `<button onclick="prepareClearTable('T0')" style="background:#e74c3c; color:white; padding:8px; border:none; border-radius:5px; width:100%; margin-top:5px;">Xóa Đơn tạm</button>`;
+    } else {
+        html += `<hr><div style="display:flex; gap:5px;">
+            <button onclick="payFullAmount(selected)" style="background:#2ecc71; color:white; padding:8px; border:none; border-radius:5px; flex:1;">Thanh toán Đủ</button>
+            <button onclick="prepareClearTable(selected)" style="background:#e67e22; color:white; padding:8px; border:none; border-radius:5px; flex:1;">Dọn bàn</button>
+        </div>`;
+    }
+    note.innerHTML = html;
+}
+
+function renderMenu() {
+    const drinksDiv = document.getElementById("drinks");
+    drinksDiv.innerHTML = `<div class="menu-title">Đồ uống</div><div class="menu-grid"></div>`;
+    const drinksGrid = drinksDiv.querySelector(".menu-grid");
+
+    menuData.forEach(item => {
+        const div = document.createElement("div");
+        div.className = `menu-item ${item.cat}`;
+        let btnHtml = "";
+        item.opts.forEach(opt => {
+            const sizeLabel = (item.opts.length === 1 && opt.s === "M") ? "" : opt.s;
+            btnHtml += `<button onclick="addItem('${item.name}', ${opt.p}, '${opt.s}')">${sizeLabel}<span class="price">${opt.p / 1000}k</span></button>`;
+        });
+        div.innerHTML = `<div class="name">${item.name}</div><div class="sizes">${btnHtml}</div>`;
+        drinksGrid.appendChild(div);
+    });
+
+    // Nút Up Size 7k
+    const upSizeDiv = document.createElement("div");
+    upSizeDiv.className = "menu-item";
+    upSizeDiv.style.border = "none";
+    upSizeDiv.innerHTML = `<div class="sizes" style="height:100%;"><button class="btn-upsize" onclick="addUpSize()">UP SIZE<br>+7k</button></div>`;
+    drinksGrid.appendChild(upSizeDiv);
+
+    const friedDiv = document.getElementById("fried");
+    friedDiv.innerHTML = `<div class="menu-subtitle">Topping thêm</div><div class="menu-grid" id="grid-topping"></div>`;
+    toppings.forEach(f => {
+        const div = document.createElement("div");
+        div.className = "menu-item menu-item-fried";
+        div.innerHTML = `<button class="fried-btn topping-btn" onclick="addItem('${f.name}',${f.price},'')">${f.name}<br>${f.price / 1000}K</button>`;
+        friedDiv.querySelector("#grid-topping").appendChild(div);
+    });
+
+    friedDiv.innerHTML += `<div class="menu-subtitle">Ăn vặt</div><div class="menu-grid" id="grid-food"></div>`;
+    foodItems.forEach(f => {
+        const div = document.createElement("div");
+        div.className = "menu-item menu-item-fried";
+        div.innerHTML = `<button class="fried-btn food-btn" onclick="addItem('${f.name}',${f.price},'')">${f.name}<br>${f.price / 1000}K</button>`;
+        friedDiv.querySelector("#grid-food").appendChild(div);
+    });
+
+    friedDiv.innerHTML += `<div class="menu-subtitle">Đồ chiên</div><div class="menu-grid" id="grid-fried"></div>`;
+    friedItems.forEach(f => {
+        const div = document.createElement("div");
+        div.className = "menu-item menu-item-fried";
+        div.innerHTML = `<button class="fried-btn" onclick="addItem('${f.name}',${f.price},'')">${f.name}<br>${f.price / 1000}K</button>`;
+        friedDiv.querySelector("#grid-fried").appendChild(div);
+    });
+}
+
+function addUpSize() {
+    if (!selected) selected = "T0";
+    addItem("UP SIZE", 7000, "");
+}
+
+function addItem(name, price, size) {
+    if (!selected) selected = "T0";
+    saveHistory();
+    let exist = orders[selected].items.find(i => i.name === name && i.price === price && i.size === size);
+    if (exist) exist.qty += 1;
+    else orders[selected].items.push({ name, qty: 1, price, size });
+    syncPaymentStatus(selected);
+    saveData();
+    renderTables();
+    updateNote();
+}
+
+function changeQty(index, delta) {
+    const item = orders[selected].items[index];
+    if (!item) return;
+    saveHistory();
+    item.qty += delta;
+    if (item.qty <= 0) {
+        orders[selected].items.splice(index, 1);
+    }
+    syncPaymentStatus(selected);
+    saveData();
+    renderTables();
+    updateNote();
+}
+
+function removeItem(index) {
+    saveHistory();
+    orders[selected].items.splice(index, 1);
+    syncPaymentStatus(selected);
+    saveData();
+    renderTables();
+    updateNote();
+}
+
+function payFullAmount(t) {
+    const currentTotal = orders[t].items.reduce((s, i) => s + i.price * i.qty, 0);
+    const needToPay = currentTotal - orders[t].paidAmount;
+    if (needToPay <= 0) return;
+    confirmPayment(t, needToPay);
+}
+
+function confirmPayment(t, amount) {
+    saveHistory();
+    orders[t].paidAmount += amount;
+    syncPaymentStatus(t);
+    saveData();
+    renderTables();
+    updateNote();
+}
+
+function prepareClearTable(t) {
+    if (t === "T0") {
+        clearTableAction(t, 0);
+        return;
+    }
+    const currentTotal = orders[t].items.reduce((s, i) => s + i.price * i.qty, 0);
+    const needToPay = currentTotal - orders[t].paidAmount;
+    if (needToPay > 0) {
+        const body = `Bàn còn thiếu <strong>${formatCurrency(needToPay)}</strong>.`;
+        const btns = `<button class="btn-primary" onclick="clearTableAction('${t}', ${needToPay})">TT Đủ & Dọn</button>
+                      <button class="btn-danger" onclick="clearTableAction('${t}', 0, true)">Mất tiền & Dọn</button>`;
+        showModal("Dọn Bàn", body, btns);
+    } else {
+        clearTableAction(t, 0);
+    }
+}
+
+function clearTableAction(t, amountPaid, isLost = false) {
+    saveHistory();
+    if (t !== "T0") {
+        orders[t].paidAmount += amountPaid;
+        const currentItems = orders[t].items;
+        if (!isLost && currentItems.length > 0) {
+            currentItems.forEach(item => salesLog.push({ ...item, table: t, time: new Date().toLocaleTimeString() }));
+        }
+        if (isLost) {
+            const lostAmount = currentItems.reduce((s, i) => s + i.price * i.qty, 0) - orders[t].paidAmount;
+            if (lostAmount > 0) {
+                cumulativeLost += lostAmount;
+                lostDetails.push({ table: t, amount: lostAmount, time: new Date().toLocaleTimeString().slice(0, 5) });
+            }
+        }
+    }
+    orders[t] = createEmptyOrder();
+    closeModalDirect();
+    saveData();
+    renderTables();
+    updateNote();
+}
+
+function saveHistory() {
+    appHistory.push(JSON.stringify({ orders, cumulativeLost, lostDetails, salesLog }));
+    if (appHistory.length > 20) appHistory.shift();
+}
+
+function undo() {
+    if (appHistory.length === 0) return;
+    const state = JSON.parse(appHistory.pop());
+    orders = state.orders;
+    cumulativeLost = state.cumulativeLost;
+    lostDetails = state.lostDetails;
+    salesLog = state.salesLog;
+    saveData();
+    renderTables();
+    updateNote();
+}
+
+function promptResetAll() {
+    const body = `Bạn có chắc chắn muốn <strong>XÓA TOÀN BỘ</strong> đơn hàng, doanh thu và thống kê không?`;
+    const btns = `<button class="btn-danger" onclick="resetAllConfirmed()">Xóa hết</button>
+                  <button class="btn-secondary" onclick="closeModalDirect()">Hủy</button>`;
+    showModal("Xác nhận xóa dữ liệu", body, btns);
+}
+
+function resetAllConfirmed() {
