@@ -712,3 +712,60 @@ function promptResetAll() {
 }
 
 function resetAllConfirmed() {
+    try {
+        localStorage.clear();
+    } catch (e) {}
+    location.reload();
+}
+
+function getProfit(name, size) {
+    if (profitData[name] !== undefined) {
+        if (typeof profitData[name] === 'object') return profitData[name][size] || 0;
+        return profitData[name];
+    }
+    return 0;
+}
+
+function showStats() {
+    let totalRev = 0, totalProf = 0, itemStats = {};
+    salesLog.forEach(h => {
+        totalRev += h.price * h.qty;
+        totalProf += getProfit(h.name, h.size) * h.qty;
+        const key = h.name + (h.size && h.size !== 'M' ? ` (${h.size})` : '');
+        itemStats[key] = (itemStats[key] || { qty: 0, rev: 0 });
+        itemStats[key].qty += h.qty;
+        itemStats[key].rev += h.qty * h.price;
+    });
+
+    let detailsHTML = `<div style="max-height:250px; overflow-y:auto;"><table style="width:100%; font-size:0.85em; border-collapse:collapse;">
+        <thead><tr style="background:#eee;"><th>Món</th><th>SL</th><th>Tiền</th></tr></thead><tbody>`;
+    Object.keys(itemStats).sort((a, b) => itemStats[b].qty - itemStats[a].qty).forEach(k => {
+        detailsHTML += `<tr><td style="border-bottom:1px solid #eee; text-align:left;">${k}</td><td>${itemStats[k].qty}</td><td>${(itemStats[k].rev / 1000).toLocaleString('vi-VN')}k</td></tr>`;
+    });
+    detailsHTML += "</tbody></table></div>";
+
+    const msg = `<h3>THỐNG KÊ</h3>
+        <p>Doanh Thu: <b style="color:#2ecc71">${formatCurrency(totalRev)}</b></p>
+        <p>Lợi Nhuận: <b style="color:#e67e22">${formatCurrency(totalProf)}</b></p>
+        <p style="color:red">Thất thoát: ${formatCurrency(cumulativeLost)}</p>
+        <hr><h4>Chi tiết món:</h4>${detailsHTML}`;
+    showModal("Báo cáo", msg);
+}
+
+function saveData() {
+    try {
+        localStorage.setItem('orders', JSON.stringify(orders));
+        localStorage.setItem('cumulativeLost', cumulativeLost);
+        localStorage.setItem('lostDetails', JSON.stringify(lostDetails));
+        localStorage.setItem('salesLog', JSON.stringify(salesLog));
+    } catch (e) {
+        console.warn("Không thể lưu dữ liệu vào localStorage:", e);
+    }
+}
+
+renderTables();
+renderMenu();
+updateNote();
+</script>
+</body>
+</html>
